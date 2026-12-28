@@ -7,8 +7,9 @@
   never resets, so installing over an older package always works and a log's
   first line names exactly one package.
 
-  Publisher matches gecko-w10m's, so a phone that trusts that certificate
-  installs this package without another one.
+  This fork's name, publisher and product id are its own: it installs beside
+  the original Venetium, with a profile of its own, and is trusted through its
+  own certificate.
 
   rescap:codeGeneration is what lets V8's JIT have executable memory
   (VirtualAllocFromApp / VirtualProtectFromApp); an interop-unlocked phone
@@ -23,18 +24,18 @@
     IgnorableNamespaces="uap uap3 mp rescap">
 
   <Identity
-      Name="Venetium"
-      Publisher="CN=Computershik"
+      Name="VenetiumIME"
+      Publisher="CN=namvunhatle"
       Version="150.7871.222.79"
       ProcessorArchitecture="arm" />
 
   <mp:PhoneIdentity
-      PhoneProductId="5b1c2e7a-4f0d-4d2b-9a61-3e8c7d0f2a15"
+      PhoneProductId="24472337-a2e1-4aa0-b909-5af53d985a3f"
       PhonePublisherId="00000000-0000-0000-0000-000000000000" />
 
   <Properties>
-    <DisplayName>Venetium</DisplayName>
-    <PublisherDisplayName>Computershik</PublisherDisplayName>
+    <DisplayName>Venetium IME</DisplayName>
+    <PublisherDisplayName>namvunhatle</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
 
@@ -57,13 +58,13 @@
                  Executable="Venetium.exe"
                  EntryPoint="Venetium.App">
       <uap:VisualElements
-          DisplayName="Venetium"
+          DisplayName="Venetium IME"
           Description="Venetium: Chromium for Windows 10 Mobile"
           BackgroundColor="transparent"
           Square150x150Logo="Assets\Square150x150Logo.png"
           Square44x44Logo="Assets\Square44x44Logo.png">
         <uap:DefaultTile
-            ShortName="Venetium"
+            ShortName="Venetium IME"
             Square71x71Logo="Assets\SmallTile.png"
             Square310x310Logo="Assets\LargeTile.png"
             Wide310x150Logo="Assets\Wide310x150Logo.png">
@@ -81,19 +82,19 @@
         <uap:Extension Category="windows.protocol">
           <uap:Protocol Name="http">
             <uap:Logo>Assets\Square44x44Logo.png</uap:Logo>
-            <uap:DisplayName>Venetium</uap:DisplayName>
+            <uap:DisplayName>Venetium IME</uap:DisplayName>
           </uap:Protocol>
         </uap:Extension>
         <uap:Extension Category="windows.protocol">
           <uap:Protocol Name="https">
             <uap:Logo>Assets\Square44x44Logo.png</uap:Logo>
-            <uap:DisplayName>Venetium</uap:DisplayName>
+            <uap:DisplayName>Venetium IME</uap:DisplayName>
           </uap:Protocol>
         </uap:Extension>
         <uap:Extension Category="windows.protocol">
           <uap:Protocol Name="venetium">
             <uap:Logo>Assets\Square44x44Logo.png</uap:Logo>
-            <uap:DisplayName>Venetium</uap:DisplayName>
+            <uap:DisplayName>Venetium IME</uap:DisplayName>
           </uap:Protocol>
         </uap:Extension>
         <uap:Extension Category="windows.fileTypeAssociation">

@@ -1876,6 +1876,11 @@ void MainPage::ShowAbout() {
 
     line(L"Ported to Windows 10 Mobile by Computershik", 15, false);
     line(L"Porting, building and debugging on the device.", 12, true);
+    line(L"This is an unofficial fork, with input methods in pages: report "
+         L"its problems there, not to the author above.",
+         12, true);
+    link(L"The fork's source",
+         L"https://github.com/namvunhatle/venetium-w10m");
     link(L"Profile on 4pda",
          L"https://4pda.to/forum/index.php?showuser=4458524");
     link(L"Telegram channel @cmplog", L"https://t.me/cmplog");

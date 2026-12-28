@@ -1,5 +1,21 @@
 # venetium-w10m
 
+> **An unofficial fork** of [Computershik73/venetium-w10m](https://github.com/Computershik73/venetium-w10m),
+> which is where Venetium for Windows 10 Mobile is made. Report problems with
+> packages from this fork [to this fork](https://github.com/namvunhatle/venetium-w10m/issues).
+>
+> **Changed in this fork** (December 2026):
+> - *Keyboards that edit what is already typed are meant to work in pages*:
+>   Vietnamese tones, and conversions such as pinyin. The word being written
+>   is a composition now (`app/VenetiumW10m/client/TypedWord.h`); it used to
+>   be taken from the keyboard letter by letter.
+> - The package is `VenetiumIME`, signed with its own certificate, and installs
+>   beside the original.
+> - GitHub Actions builds the shell and packs it with the engine of upstream's
+>   release 150.7871.222.79, unchanged (`.github/workflows/build.yml`). That
+>   engine's source is this repository's at commit `e29ad35`, with the
+>   Chromium version and patches it names.
+
 **Venetium for Windows 10 Mobile**: Chromium 150 — the engine of
 [Venetium](https://github.com/hamed7ir/venetium), Chromium for old 32-bit ARM
 Windows tablets — as a UWP browser for Lumia-era phones, with Chrome's own
