@@ -13,7 +13,7 @@ OUT="$SRC/${VW_OUT:-out/w10m}"
 TMP="$SRC/unpacked"
 
 mkdir -p "$TMP" "$OUT/vw_chrome/locales" "$OUT/venetium_filters" "$SRC/chrome"
-unzip -q -o "$APPX" -d "$TMP"
+python -m zipfile -e "$APPX" "$TMP"
 
 for f in venetium_engine.dll venetium_engine.pak icudtl.dat snapshot_blob.bin \
          libEGL.dll libGLESv2.dll; do
