@@ -43,6 +43,30 @@ jobs:
           curl -fL -sS --retry 3 -o "$RUNNER_TEMP/release.appx" "$ENGINE_URL"
           echo "$ENGINE_SHA256 *$RUNNER_TEMP/release.appx" | sed 's/\\/\//g' | sha256sum -c -
           tools/stage-release-engine.sh "$(cygpath -u "$RUNNER_TEMP")/release.appx" /c/vw/src
+      # The libraries upstream links the shell against (tools/env.sh). Newer
+      # ones make it ask for api-sets and functions the release's does not.
+      - name: Cached Windows SDK 14393 libraries
+        id: sdk
+        uses: actions/cache@v4
+        with:
+          path: C:\Program Files (x86)\Windows Kits\10\Lib\10.0.14393.0
+          key: windows-sdk-lib-10.0.14393.0
+      - name: Install Windows SDK 14393
+        if: steps.sdk.outputs.cache-hit != 'true'
+        shell: pwsh
+        timeout-minutes: 25
+        run: |
+          $setup = "$env:RUNNER_TEMP\sdksetup.exe"
+          Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=838916' -OutFile $setup
+          $signature = Get-AuthenticodeSignature $setup
+          if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') {
+            throw "sdksetup.exe: $($signature.Status), $($signature.SignerCertificate.Subject)"
+          }
+          $run = Start-Process $setup -ArgumentList '/features + /quiet /norestart' -Wait -PassThru
+          "sdksetup.exe: exit code $($run.ExitCode)"
+          if (-not (Test-Path 'C:\Program Files (x86)\Windows Kits\10\Lib\10.0.14393.0\um\arm\WindowsApp.lib')) {
+            throw 'no ARM libraries of SDK 14393'
+          }
       - name: Signing certificate
         env:
           PFX: ${{ secrets.SIGNING_PFX }}
