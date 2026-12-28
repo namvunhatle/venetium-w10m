@@ -1,0 +1,98 @@
+# Builds the shell and packs it with the engine of the upstream release named
+# below (tools/stage-release-engine.sh). A tag v* also makes a release.
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ENGINE_URL: https://github.com/Computershik73/venetium-w10m/releases/download/v150.7871.222.79/Venetium_150.7871.222.79_ARM.appx
+  ENGINE_SHA256: fc84fa5b00955cb449fd3fb85ed9967b3c93b7e0fcc638bb417446c180630582
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests
+        run: |
+          c++ -std=c++20 -Wall -Wextra -Werror -fsanitize=address,undefined \
+            -o typed_word_test tests/typed_word_test.cc
+          ./typed_word_test
+
+  package:
+    needs: test
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch the release's engine
+        run: |
+          curl -fL -sS --retry 3 -o "$RUNNER_TEMP/release.appx" "$ENGINE_URL"
+          echo "$ENGINE_SHA256 *$RUNNER_TEMP/release.appx" | sed 's/\\/\//g' | sha256sum -c -
+          tools/stage-release-engine.sh "$(cygpath -u "$RUNNER_TEMP")/release.appx" /c/vw/src
+      - name: Signing certificate
+        env:
+          PFX: ${{ secrets.SIGNING_PFX }}
+          CER: ${{ secrets.SIGNING_CER }}
+        run: |
+          mkdir -p /c/vw/sign
+          # Without the secrets (a pull request from a fork) sign-appx.ps1
+          # makes a certificate for this build only.
+          if [ -n "$PFX" ]; then
+            echo "$PFX" | base64 -d > /c/vw/sign/Venetium.pfx
+            echo "$CER" | base64 -d > /c/vw/sign/Venetium.cer
+          fi
+      - name: Build and pack
+        env:
+          VW_PFX: /c/vw/sign/Venetium.pfx
+          VW_PFX_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+          VW_LLVM: C:/Program Files/LLVM
+        run: |
+          # The package's last field: above upstream's, higher on every run.
+          echo $(( 1000 + GITHUB_RUN_NUMBER - 1 )) > app/VenetiumW10m/build-number.txt
+          tools/build-appx.sh
+      - name: The shell asks the phone for nothing the release's did not
+        run: python tools/check-imports.py /c/vw/src/unpacked/Venetium.exe app/VenetiumW10m/AppPackages/stage/Venetium.exe
+      - name: Remove the key
+        if: always()
+        run: rm -rf /c/vw/sign
+      - uses: actions/upload-artifact@v4
+        with:
+          name: venetium-ime-arm
+          if-no-files-found: error
+          path: |
+            app/VenetiumW10m/AppPackages/*.appx
+            app/VenetiumW10m/AppPackages/Venetium.cer
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: venetium-ime-arm
+          path: out
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp LICENSE out/LICENSE.txt
+          (cd out && sha256sum *.appx *.cer > SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" out/* --title "$GITHUB_REF_NAME" \
+            --notes-file docs/RELEASE-NOTES.md
